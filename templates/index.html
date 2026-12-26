@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATHFEST MANAGEMENT — Sistem Manajemen Lomba</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FCF9F5',
+                            100: '#FAF6F0',
+                            200: '#F2ECE4',
+                            300: '#E7DED2',
+                        },
+                        matcha: {
+                            50: '#EFF5ED',
+                            100: '#E3EEE0',
+                            200: '#C8DEC4',
+                            300: '#A3C19E',
+                            400: '#789E75',
+                            500: '#597D57',
+                            600: '#496848',
+                            700: '#3D573D',
+                            800: '#334934',
+                            900: '#273928',
+                        },
+                        berry: {
+                            50: '#FEF2F5',
+                            100: '#FDE6EC',
+                            200: '#F9CED9',
+                            300: '#F4A6BA',
+                            400: '#EB7895',
+                            500: '#E25B7A',
+                            600: '#CE4566',
+                            700: '#AE3452',
+                        }
+                    },
+                    boxShadow: {
+                        card: '0 1px 2px rgba(51, 73, 52, 0.04), 0 6px 20px rgba(51, 73, 52, 0.045)',
+                        pop: '0 10px 30px rgba(51, 73, 52, 0.14)',
+                        berry: '0 6px 16px rgba(226, 91, 122, 0.28)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+            background-color: #FAF6F0;
+            color: #2E3A30;
+        }
+        /* Smooth custom scrollbars */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D7CEC2; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #BCB0A0; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); }
+
+        /* Collapsed desktop sidebar styling */
+        #sidebar { transition: width 0.22s ease, transform 0.24s ease; }
+        #sidebar.is-collapsed { width: 5.25rem; }
+        #sidebar.is-collapsed .sidebar-label,
+        #sidebar.is-collapsed .sidebar-brand-text,
+        #sidebar.is-collapsed .sidebar-group-header,
+        #sidebar.is-collapsed .sidebar-footer-text {
+            display: none;
+        }
+        #sidebar.is-collapsed .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.is-collapsed .sidebar-nav-btn { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.is-collapsed .sidebar-group-items { display: flex !important; flex-direction: column; gap: 0.25rem; }
+        #sidebar.is-collapsed .sidebar-divider { display: block; }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeUp 0.22s ease-out; }
+
+        .modal-backdrop {
+            background-color: rgba(39, 57, 40, 0.45);
+            backdrop-filter: blur(3px);
+        }
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid #F9CED9;
+            border-top-color: #E25B7A;
+            border-radius: 9999px;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="h-full antialiased">
+
+<div class="min-h-screen flex">
+
+    <!-- Mobile drawer backdrop -->
+    <div id="mobileBackdrop"
+         onclick="toggleMobileDrawer(false)"
+         class="fixed inset-0 z-40 bg-matcha-900/50 backdrop-blur-[2px] hidden lg:hidden"></div>
+
+    <!-- Vertical Sidebar (Matcha Sage Green) -->
+    <aside id="sidebar"
+           class="fixed inset-y-0 left-0 z-50 w-72 bg-matcha-700 text-matcha-50 flex flex-col border-r border-matcha-800/40 shadow-pop lg:shadow-none -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0">
+
+        <!-- Brand Header -->
+        <div class="sidebar-brand h-[74px] px-5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+            <button type="button" onclick="switchTab('dashboard')" class="flex items-center gap-3 min-w-0 text-left group">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-berry-400 to-berry-600 text-white flex items-center justify-center shadow-berry shrink-0 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.6 5.3L20 9.1l-4 3.9.9 5.5L12 16l-4.9 2.5.9-5.5-4-3.9 5.4-.8L12 3z"/>
+                    </svg>
+                </div>
+                <div class="sidebar-brand-text min-w-0 leading-tight">
+                    <div class="text-[13px] font-extrabold tracking-wide text-white truncate">MATHFEST</div>
+                    <div class="text-[10px] font-semibold tracking-[0.14em] text-berry-200 uppercase truncate">Management</div>
+                </div>
+            </button>
+
+            <!-- Close mobile drawer -->
+            <button type="button"
+                    onclick="toggleMobileDrawer(false)"
+                    class="lg:hidden p-1.5 rounded-xl text-matcha-100 hover:bg-white/10 hover:text-white"
+                    aria-label="Tutup navigasi">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav id="sidebarNav" class="sidebar-scroll flex-1 overflow-y-auto px-3.5 py-4 space-y-4">
+            <!-- Populated cleanly by static/app.js with consistent SVG icons -->
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3.5 border-t border-white/10 shrink-0">
+            <div class="rounded-2xl bg-matcha-800/70 border border-white/10 px-3.5 py-3 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-berry-500/20 text-berry-200 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+                    </svg>
+                </div>
+                <div class="sidebar-footer-text min-w-0 leading-tight">
+                    <div class="text-[11px] font-bold text-white flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                        SQLite Terhubung
+                    </div>
+                    <div class="text-[10px] font-mono text-matcha-200 truncate mt-0.5">mathfest_db.db</div>
+                </div>
+            </div>
+
+            <!-- Desktop Collapse Toggle -->
+            <button type="button"
+                    id="btnCollapseSidebar"
+                    onclick="toggleSidebarCollapse()"
+                    class="hidden lg:flex mt-2.5 w-full items-center justify-center gap-2 py-2 rounded-xl text-[11px] font-semibold text-matcha-100 hover:bg-white/10 hover:text-white transition-colors"
+                    title="Perkecil / Perluas sidebar">
+                <svg id="collapseIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                </svg>
+                <span class="sidebar-label">Perkecil Menu</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-cream-300/80 px-4 sm:px-6 lg:px-8 h-[74px] flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Mobile Hamburger -->
+                <button type="button"
+                        onclick="toggleMobileDrawer(true)"
+                        class="lg:hidden p-2 -ml-2 rounded-xl text-matcha-700 hover:bg-cream-200 transition-colors"
+                        aria-label="Buka navigasi">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <div class="min-w-0">
+                    <!-- Breadcrumb -->
+                    <nav id="headerBreadcrumb" class="flex items-center gap-1.5 text-[11px] font-medium text-matcha-500 truncate">
+                        <span>Mathfest Management</span>
+                        <span>/</span>
+                        <span class="text-berry-600 font-semibold">Dashboard</span>
+                    </nav>
+                    <!-- Page Title -->
+                    <h1 id="headerTitle" class="text-lg sm:text-xl font-extrabold text-matcha-900 tracking-tight truncate leading-tight">
+                        Dashboard
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Active Period Badge + Switcher -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <span id="activePeriodBadge"
+                      class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-matcha-50 text-matcha-700 border border-matcha-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-matcha-500"></span>
+                    Memuat...
+                </span>
+                <div class="flex items-center gap-1.5 bg-cream-100 border border-cream-300 rounded-xl px-2.5 py-1.5">
+                    <svg class="w-3.5 h-3.5 text-berry-500 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <select id="globalPeriodeFilter"
+                            aria-label="Pilih periode Mathfest"
+                            class="bg-transparent text-xs font-bold text-matcha-800 outline-none cursor-pointer pr-1">
+                        <option value="">Semua Periode</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Thin Fetching Progress Bar -->
+        <div id="loadingBar" class="h-0.5 w-full bg-berry-100 overflow-hidden hidden">
+            <div class="h-full w-1/3 bg-berry-500 animate-pulse rounded-full"></div>
+        </div>
+
+        <!-- Main Workspace -->
+        <main id="appRoot" class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="bg-white rounded-2xl border border-cream-300 shadow-card p-10 flex items-center justify-center gap-3 text-sm text-matcha-600">
+                <div class="spinner"></div>
+                <span>Menyiapkan ruang kerja Mathfest Management...</span>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-cream-300/80 text-[11px] text-matcha-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span><strong class="text-matcha-800">MATHFEST MANAGEMENT</strong> • Sistem Pengelolaan Lomba &amp; KOMET 2026</span>
+            <span class="font-mono text-matcha-600">SQLite • Flask • Tailwind CSS • Fetch API</span>
+        </footer>
+    </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toastContainer" class="fixed top-20 right-4 z-[60] space-y-2.5 w-full max-w-sm pointer-events-none px-4 sm:px-0"></div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl shadow-pop border border-cream-300 w-full max-w-md overflow-hidden animate-fade">
+        <div class="p-6">
+            <div class="w-12 h-12 rounded-2xl bg-berry-50 border border-berry-200 text-berry-600 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-matcha-900">Hapus Data Ini?</h3>
+            <p class="text-sm text-matcha-700 mt-1.5 leading-relaxed">
+                Anda akan menghapus <strong id="delName" class="text-berry-700"></strong> dari database SQLite.
+            </p>
+            <p class="text-xs text-matcha-600 mt-3 bg-cream-100 border border-cream-300 rounded-xl px-3.5 py-2.5">
+                Jika data masih direferensikan oleh tabel lain, sistem otomatis menolak penghapusan demi menjaga relasi data.
+            </p>
+        </div>
+        <div class="bg-cream-50 border-t border-cream-300 px-6 py-4 flex justify-end gap-2.5">
+            <button type="button" onclick="closeDeleteModal()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-matcha-700 bg-white border border-cream-300 hover:bg-cream-200 transition-colors">
+                Batal
+            </button>
+            <button type="button" id="btnConfirmDelete"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-berry-500 hover:bg-berry-600 shadow-berry transition-colors">
+                Ya, Hapus Data
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
